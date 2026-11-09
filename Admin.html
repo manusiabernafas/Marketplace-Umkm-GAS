@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login .art { background: var(--tomato); }
+    .login .art h1 em { color: var(--ink); }
+    .login .art .ringbig { border-color: #f08a73; } .login .art .ringbig.b { border-color: var(--ink); }
+    .pnl-top { background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); }
+    .pnl-top .brand small { color: var(--ink3); }
+    .pnl-top .brand .lg { background: var(--tomato); color: #fff; }
+    .tabs button { color: var(--ink2); } .tabs button:hover { color: var(--ink); } .tabs button.on { background: var(--ink); color: var(--paper); }
+    .pnl-top .out { color: var(--ink); border-color: var(--ink); }
+    .pend { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .pc2 { border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--tag); padding: 16px 18px; display: grid; gap: 8px; }
+    .pc2 h3 { font-size: 22px; }
+    .pc2 .ac { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .lst .it { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--hair); font-size: 14.5px; align-items: center; }
+    .lst .it:last-child { border-bottom: 0; }
+    .rank { width: 26px; height: 26px; border-radius: 50%; background: var(--tomato); color: #fff; font-size: 12px; display: inline-grid; place-items: center; font-family: "Azeret Mono"; flex-shrink: 0; }
+    .tbl .act { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cari { max-width: 320px; min-height: 42px; border-radius: 999px; }
+    @media (max-width: 760px) { .pend { grid-template-columns: 1fr; } .tbl { font-size: 13.5px; } .tbl td, .tbl th { padding: 9px 8px; } }
+  </style>
+</head>
+<body>
+  <section class="login" id="vLogin">
+    <div class="art">
+      <div style="display:flex;align-items:center;gap:10px;font-family:'Young Serif';font-size:24px"><span id="lgIk" style="width:40px;height:40px;border-radius:50%;background:var(--ink);display:grid;place-items:center"></span><span id="lgNama">Lapakita</span></div>
+      <h1>Pengelola pasar. <em>Kurasi lapak,</em> jaga kepercayaan.</h1>
+      <p style="color:#ffe1d8;max-width:440px;margin:0">Setujui penjual baru, pilih lapak unggulan, pantau semua pesanan, dan unduh laporan.</p>
+      <span class="ringbig"></span><span class="ringbig b"></span>
+    </div>
+    <div class="frm">
+      <form id="fLogin">
+        <span class="pill k" style="justify-self:start">Pengelola pasar</span>
+        <h2>Masuk pengelola</h2>
+        <label class="field"><span>Password</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn tomato" id="btnLogin">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="vApp" hidden>
+    <div class="pnl-top">
+      <div class="wrap">
+        <div class="brand"><span class="lg" id="tbIk"></span><div><span id="tbNama">-</span><small>Pengelola pasar</small></div></div>
+        <nav class="tabs" id="tabs"><button data-t="ringkas" class="on">Ringkasan</button><button data-t="lapak">Lapak <span class="bdg" id="bdgTunggu" hidden></span></button><button data-t="pesanan">Pesanan</button></nav>
+        <button class="btn sm out" id="btnOut">Keluar</button>
+      </div>
+    </div>
+    <main class="pnl-main"><div class="wrap">
+      <div data-v="ringkas">
+        <div class="pnl-h"><div><span class="dim" id="hari"></span><h1>Denyut pasar hari ini</h1></div><button class="btn line sm" id="btnCsv"></button></div>
+        <div class="stats" id="stats"></div>
+        <div class="two">
+          <div class="box"><h3>Pesanan 30 hari</h3><p class="dim" style="margin:0;font-size:14px">Jumlah pesanan per hari (tanpa yang batal).</p><div class="bars" id="bars"></div></div>
+          <div class="box"><h3>Produk terlaris</h3><div class="lst" id="top"></div></div>
+        </div>
+        <div class="box" style="margin-top:18px"><h3>Peringkat lapak</h3><div class="tscroll"><table class="tbl" id="rankToko"></table></div></div>
+      </div>
+
+      <div data-v="lapak" hidden>
+        <div class="pnl-h"><h1>Lapak</h1><div class="filt" id="fLapak"><button data-s="" class="on">Semua</button><button data-s="Menunggu">Menunggu</button><button data-s="Aktif">Aktif</button><button data-s="Nonaktif">Nonaktif</button></div></div>
+        <div class="pend" id="pend"></div>
+        <div class="box"><div class="tscroll"><table class="tbl" id="tblToko"></table></div></div>
+      </div>
+
+      <div data-v="pesanan" hidden>
+        <div class="pnl-h"><h1>Semua pesanan</h1><div class="filt"><input class="input cari" id="qO" placeholder="Cari kode, pembeli, lapak"><select class="input cari" id="sO" style="max-width:160px"><option value="">Semua status</option><option>Baru</option><option>Diproses</option><option>Selesai</option><option>Batal</option></select></div></div>
+        <div class="box"><div class="tscroll"><table class="tbl" id="tblO"></table></div></div>
+      </div>
+    </div></main>
+  </div>
+  <div id="toast"></div>
+
+  <?!= include('Js'); ?>
+  <script>
+    var TOKEN = '', D = null, FL = '';
+    try { TOKEN = sessionStorage.getItem('lapakita_admin') || ''; } catch (e) {}
+    $('#lgIk').innerHTML = IK('perisai'); $('#tbIk').innerHTML = IK('perisai'); $('#btnCsv').innerHTML = IK('unduh') + 'Unduh CSV pesanan';
+    function simpanToken(t) { TOKEN = t; try { if (t) sessionStorage.setItem('lapakita_admin', t); else sessionStorage.removeItem('lapakita_admin'); } catch (e) {} }
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { simpanToken(''); $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', f.password.value).then(function (t) { simpanToken(t); f.password.value = ''; muat(); }).catch(function (x) { toast(x.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnOut').onclick = function () { simpanToken(''); location.reload(); };
+    if (TOKEN) muat();
+    function pindah(t) { $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); $$('[data-v]').forEach(function (v) { v.hidden = v.dataset.v !== t; }); }
+    $('#tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) pindah(b.dataset.t); };
+
+    function muat() {
+      return rpc('getAdmin', TOKEN).then(function (d) {
+        D = d; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        $('#tbNama').textContent = d.pasar; $('#hari').textContent = tgl(d.hariIni);
+        $('#bdgTunggu').hidden = !d.angka.menunggu; $('#bdgTunggu').textContent = d.angka.menunggu;
+        ringkas(); lapak(); pesanan();
+      }).catch(gagal);
+    }
+    function ringkas() {
+      var a = D.angka;
+      $('#stats').innerHTML = '<div class="stat k"><div class="l">' + IK('toko', 'sm') + 'Lapak aktif</div><div class="v">' + a.tokoAktif + '</div><div class="s">' + a.menunggu + ' menunggu persetujuan</div></div>' +
+        '<div class="stat"><div class="l">' + IK('paket', 'sm') + 'Produk tayang</div><div class="v">' + a.produk + '</div><div class="s">dari semua lapak</div></div>' +
+        '<div class="stat y"><div class="l">' + IK('tas', 'sm') + 'Pesanan bulan ini</div><div class="v">' + a.pesananBulan + '</div><div class="s">' + a.konversi + '% sudah selesai</div></div>' +
+        '<div class="stat r"><div class="l">' + IK('grafik', 'sm') + 'Transaksi selesai</div><div class="v">' + rupiah(a.nilaiBulan) + '</div><div class="s">nilai bulan ini</div></div>';
+      var mx = Math.max.apply(null, D.perHari.map(function (x) { return x.pesanan; }).concat([1]));
+      $('#bars').innerHTML = D.perHari.map(function (x, i) { return '<div class="bc" title="' + esc(tgl(x.tanggal)) + ': ' + x.pesanan + ' pesanan, ' + rupiah(x.nilai) + '"><i style="height:' + Math.round(x.pesanan / mx * 100) + '%"></i><small>' + (i % 3 === 2 ? +x.tanggal.slice(8) : '') + '</small></div>'; }).join('');
+      $('#top').innerHTML = D.top.map(function (p, i) { return '<div class="it"><span style="display:flex;gap:10px;align-items:center"><span class="rank">' + (i + 1) + '</span><span>' + esc(p.nama) + '<br><small class="dim">' + esc(p.toko) + '</small></span></span><b class="mono">' + p.qty + '</b></div>'; }).join('');
+      var r = D.toko.filter(function (t) { return t.status === 'Aktif'; }).sort(function (a, b) { return b.omzet - a.omzet; });
+      $('#rankToko').innerHTML = '<tr><th>#</th><th>Lapak</th><th>Kota</th><th>Produk</th><th>Pesanan</th><th>Transaksi selesai</th></tr>' + r.map(function (t, i) {
+        return '<tr><td class="mono">' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b>' + (t.unggulan ? ' <span class="pill y">Unggulan</span>' : '') + '<br><small class="dim">' + esc(t.kategori) + '</small></td><td>' + esc(t.kota) + '</td><td class="mono">' + t.produk + '</td><td class="mono">' + t.pesanan + '</td><td class="price">' + rupiah(t.omzet) + '</td></tr>';
+      }).join('');
+    }
+    function lapak() {
+      var tunggu = D.toko.filter(function (t) { return t.status === 'Menunggu'; });
+      $('#pend').innerHTML = tunggu.map(function (t) {
+        return '<div class="pc2"><span class="pill k" style="justify-self:start">Menunggu sejak ' + esc(tgl(t.terdaftar)) + '</span><h3>' + esc(t.nama) + '</h3><div style="font-size:14px">' + esc(t.pemilik) + ' · ' + esc(t.kategori) + ' · ' + esc((t.kecamatan ? t.kecamatan + ', ' : '') + t.kota) + '</div><div class="dim" style="font-size:14px;color:var(--ink2)">' + esc(t.deskripsi) + '</div>' +
+          '<div class="ac"><button class="btn xs" data-id="' + esc(t.id) + '" data-a="setujui">' + IK('cek', 'sm') + 'Setujui</button><a class="btn line xs" target="_blank" href="' + esc(waLink(t.wa, 'Halo ' + t.pemilik + ', terima kasih sudah mendaftar lapak ' + t.nama + ' di ' + D.pasar + '.')) + '">' + IK('chat', 'sm') + 'Hubungi</a><button class="btn line xs" data-id="' + esc(t.id) + '" data-a="nonaktif">Tolak</button></div></div>';
+      }).join('');
+      var L = D.toko.filter(function (t) { return !FL || t.status === FL; });
+      $('#tblToko').innerHTML = '<tr><th>Lapak</th><th>Pemilik</th><th>Kota</th><th>Status</th><th>Produk</th><th>Transaksi</th><th>Aksi</th></tr>' + L.map(function (t) {
+        return '<tr><td><b>' + esc(t.nama) + '</b><br><small class="mono dim">' + esc(t.id) + '</small></td><td>' + esc(t.pemilik) + '<br><small class="dim">' + esc(t.wa) + '</small></td><td>' + esc(t.kota) + '</td>' +
+          '<td><span class="pill ' + ({ Aktif: 'g', Menunggu: 'y', Nonaktif: 'k' })[t.status] + '">' + esc(t.status) + '</span>' + (t.unggulan ? ' <span class="pill y">' + IK('bintang', 'sm') + '</span>' : '') + '</td><td class="mono">' + t.produk + '</td><td class="price">' + rupiah(t.omzet) + '</td>' +
+          '<td><div class="act">' + (t.status === 'Menunggu' ? '<button class="btn xs" data-id="' + esc(t.id) + '" data-a="setujui">Setujui</button>' : '') + (t.status === 'Aktif' ? '<button class="btn line xs" data-id="' + esc(t.id) + '" data-a="unggulan">' + (t.unggulan ? 'Lepas unggulan' : 'Jadikan unggulan') + '</button><button class="btn line xs" data-id="' + esc(t.id) + '" data-a="nonaktif">Nonaktifkan</button>' : '') +
+          (t.status === 'Nonaktif' ? '<button class="btn line xs" data-id="' + esc(t.id) + '" data-a="aktifkan">Aktifkan</button>' : '') + '<button class="btn line xs" data-id="' + esc(t.id) + '" data-a="resetpin">Reset PIN</button></div></td></tr>';
+      }).join('');
+    }
+    $('#fLapak').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; FL = b.dataset.s; $$('#fLapak button').forEach(function (x) { x.classList.toggle('on', x === b); }); lapak(); };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-a]'); if (!b) return;
+      var a = b.dataset.a, id = b.dataset.id;
+      if ((a === 'nonaktif' || a === 'resetpin') && !confirm(a === 'resetpin' ? 'Buat PIN baru untuk lapak ini? Sesi penjual akan keluar.' : 'Nonaktifkan lapak ini? Produknya tidak tampil di pasar.')) return;
+      b.disabled = true;
+      rpc('setToko', TOKEN, id, a).then(function (r) {
+        if (r.pin) { var t = D.toko.filter(function (x) { return x.id === id; })[0]; if (confirm('PIN baru ' + t.nama + ': ' + r.pin + '\n\nKirim ke WhatsApp penjual sekarang?')) window.open(waLink(r.wa, 'Halo ' + t.pemilik + ', PIN baru panel penjual lapak ' + t.nama + ' (ID ' + t.id + '): ' + r.pin + '. Segera ganti setelah masuk.'), '_blank'); }
+        else toast('Lapak diperbarui.');
+        muat();
+      }).catch(function (x) { b.disabled = false; gagal(x); });
+    });
+
+    function pesanan() {
+      var q = $('#qO').value.toLowerCase(), s = $('#sO').value;
+      var L = D.pesanan.filter(function (o) { return (!s || o.status === s) && (!q || (o.id + ' ' + o.nama + ' ' + o.toko).toLowerCase().indexOf(q) >= 0); });
+      $('#tblO').innerHTML = '<tr><th>Kode</th><th>Waktu</th><th>Lapak</th><th>Pembeli</th><th>Item</th><th>Total</th><th>Status</th><th></th></tr>' + (L.length ? L.map(function (o) {
+        return '<tr><td class="mono"><b>' + esc(o.id) + '</b></td><td style="white-space:nowrap">' + esc(tgl(o.dibuat)) + '</td><td>' + esc(o.toko) + '</td><td>' + esc(o.nama) + '<br><small class="dim">' + esc(o.ambil) + '</small></td><td style="font-size:13.5px">' + o.item.map(function (i) { return i.qty + 'x ' + esc(i.nama); }).join('<br>') + '</td>' +
+          '<td class="price" style="white-space:nowrap">' + rupiah(o.total) + '</td><td><span class="pill ' + ({ Baru: 'r', Diproses: 'y', Selesai: 'g', Batal: 'k' })[o.status] + '">' + esc(o.status) + '</span></td><td>' + (o.status === 'Baru' || o.status === 'Diproses' ? '<button class="btn line xs" data-batal="' + esc(o.id) + '">Batalkan</button>' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="dim">Tidak ada pesanan.</td></tr>');
+    }
+    $('#qO').oninput = pesanan; $('#sO').onchange = pesanan;
+    $('#tblO').onclick = function (e) {
+      var b = e.target.closest('[data-batal]'); if (!b || !confirm('Batalkan pesanan ' + b.dataset.batal + '? Stok dikembalikan ke lapak.')) return;
+      rpc('batalkanPesananAdmin', TOKEN, b.dataset.batal).then(function () { toast('Pesanan dibatalkan.'); muat().then(function () { pindah('pesanan'); }); }).catch(gagal);
+    };
+    $('#btnCsv').onclick = function () {
+      rpc('eksporPesanan', TOKEN).then(function (csv) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'pesanan-' + D.hariIni + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      }).catch(gagal);
+    };
+  </script>
+</body>
+</html>
